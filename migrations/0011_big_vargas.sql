@@ -1,0 +1,1 @@
+ALTER TABLE `mailboxes` ADD `inbound_failures` integer DEFAULT 0 NOT NULL;

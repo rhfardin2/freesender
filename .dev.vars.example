@@ -1,0 +1,27 @@
+# Secrets. For local development copy this file to .dev.vars (never commit .dev.vars).
+# On Cloudflare, the Deploy button asks for them, or set each with: pnpm exec wrangler secret put NAME
+# Make values with: openssl rand -base64 32   (or the key maker on https://freesender.site)
+
+# Required. Signs sign-in sessions and tracking links.
+BETTER_AUTH_SECRET=
+# Required. Encrypts saved inbox passwords and API keys. Must be 32 random bytes, base64 encoded.
+# Keep a copy: if it is lost or changed, every saved inbox login has to be entered again.
+CREDENTIALS_KEY=
+# Required on a public deploy. The first-run setup page asks for it before it creates the owner account.
+SETUP_CODE=
+
+# Optional. Uncomment the ones you use.
+# Shared secret for the SMTP2GO webhook (Authorization: Bearer <value>). Needed for SMTP2GO bounce handling.
+# SMTP2GO_WEBHOOK_SECRET=
+# Google sign-in for Gmail / Google Workspace inboxes. Redirect URI: <APP_URL>/api/oauth/google/callback
+# GOOGLE_CLIENT_ID=
+# GOOGLE_CLIENT_SECRET=
+# Microsoft sign-in for Outlook / Microsoft 365 inboxes. Redirect URI: <APP_URL>/api/oauth/microsoft/callback
+# MS_CLIENT_ID=
+# MS_CLIENT_SECRET=
+# Turns on AI reply sorting and reply drafts.
+# ANTHROPIC_API_KEY=
+# Telegram bot token (from @BotFather) for alerts; put your chat id in Settings.
+# TELEGRAM_BOT_TOKEN=
+# Shared secret for satellite Workers that serve domains in your other Cloudflare accounts (see satellite/README.md).
+# SATELLITE_SECRET=

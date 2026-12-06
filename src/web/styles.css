@@ -1,0 +1,394 @@
+@import "tailwindcss";
+
+/* Bright and friendly, after lemlist: a white app on a barely-blue canvas,
+   white cards with soft shadows, one confident blue for actions, the active
+   page and focus. Other colour only carries meaning: green = healthy,
+   red = blocked or failed, amber = warning. Light only, on purpose (owner,
+   2026-12-02): the dashboard no longer follows the system's dark mode. */
+:root {
+  --background: #f6f7fb;
+  --foreground: #161a33;
+  --card: #ffffff;
+  --primary: #3b63f6;
+  --primary-foreground: #ffffff;
+  --brand: #3b63f6;
+  --brand-strong: #2a4fe0;
+  --brand-soft: #eef2ff;
+  --brand-foreground: #ffffff;
+  --muted: #f1f3f9;
+  --muted-foreground: #646b86;
+  --accent: #f2f4fa;
+  --destructive: #e5484d;
+  --success: #12a36b;
+  --warning: #d98200;
+  --border: #e8ebf3;
+  --input: #dbe0ec;
+  --ring: var(--brand);
+  --sidebar: #ffffff;
+  --violet: #8b5cf6;
+  --pink: #ec4899;
+  --teal: #0ea5a4;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-violet: var(--violet);
+  --color-pink: var(--pink);
+  --color-teal: var(--teal);
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --shadow-xs: 0 1px 2px 0 rgb(22 26 51 / 0.04);
+  --shadow-sm: 0 1px 2px 0 rgb(22 26 51 / 0.05), 0 2px 6px -1px rgb(22 26 51 / 0.05);
+  --shadow-md: 0 4px 12px -2px rgb(22 26 51 / 0.08), 0 2px 4px -2px rgb(22 26 51 / 0.05);
+  --shadow-lg: 0 16px 40px -12px rgb(22 26 51 / 0.18), 0 4px 12px -4px rgb(22 26 51 / 0.08);
+  --shadow-brand: 0 6px 16px -6px rgb(59 99 246 / 0.55);
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+
+  /* backwards, not both: a finished animation must leave no transform behind, or fixed
+     elements inside it (the unsaved-changes bar) stop sticking to the window. */
+  --animate-fade-up: fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-fade-in: fade-in 260ms ease-out backwards;
+  --animate-scale-in: scale-in 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-slide-in-right: slide-in-right 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-pulse-dot: pulse-dot 1.8s ease-out infinite;
+  --animate-pop: pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-in-right {
+  from {
+    opacity: 0.4;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+@keyframes wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20%,
+  60% {
+    transform: rotate(16deg);
+  }
+  40%,
+  80% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    color-scheme: light;
+    background: var(--background);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 20%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Every text box, list and dropdown looks the same, whether a page uses the
+     Field component or a plain element. Utilities on the element still win. */
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]),
+  select,
+  textarea {
+    border-color: var(--input);
+    background-color: var(--card);
+    border-radius: 0.625rem;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 150ms,
+      box-shadow 150ms,
+      background-color 150ms;
+  }
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]):hover,
+  select:hover,
+  textarea:hover {
+    border-color: color-mix(in srgb, var(--brand) 35%, var(--input));
+  }
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 14%, transparent);
+  }
+  input[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+  textarea {
+    line-height: 1.6;
+  }
+  select {
+    appearance: none;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23646b86' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.55rem center;
+    background-size: 1rem;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--brand);
+    width: 1rem;
+    height: 1rem;
+    cursor: pointer;
+  }
+  input[type="file"] {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    height: 2.25rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--input);
+    border-radius: 0.625rem;
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition: background-color 150ms;
+  }
+  input[type="file"]::file-selector-button:hover {
+    background: var(--brand-soft);
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  code {
+    border-radius: 0.375rem;
+    background: var(--brand-soft);
+    padding: 0.05rem 0.35rem;
+    color: var(--brand-strong);
+    font-size: 0.85em;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  table tbody tr {
+    transition: background-color 150ms;
+  }
+  table tbody tr:hover {
+    background-color: color-mix(in srgb, var(--brand-soft) 55%, transparent);
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
+  button:not(:disabled),
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+  details > summary {
+    transition: color 150ms;
+  }
+  details[open] > :not(summary) {
+    animation: var(--animate-fade-up);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Children appear one after another. */
+  .stagger > * {
+    animation: var(--animate-fade-up);
+  }
+  .stagger > *:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .stagger > *:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .stagger > *:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .stagger > *:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .stagger > *:nth-child(6) {
+    animation-delay: 200ms;
+  }
+  .stagger > *:nth-child(n + 7) {
+    animation-delay: 240ms;
+  }
+  .skeleton {
+    border-radius: 0.5rem;
+    background: linear-gradient(90deg, var(--muted) 25%, color-mix(in srgb, var(--muted) 40%, white) 37%, var(--muted) 63%);
+    background-size: 400% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .lift {
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms,
+      border-color 200ms;
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* Motion is a treat, not a requirement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Phones (below the md breakpoint). Unlayered on purpose, so these win over utilities.
+   - Text boxes at 16px: iOS Safari zooms the whole page into any smaller field.
+   - The bottom tab bar steps aside while a conversation is open, so the reply box gets the space. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  body[data-thread-open] .mobile-tabbar,
+  body[data-thread-open] .mobile-topbar {
+    display: none;
+  }
+  body[data-thread-open] main {
+    padding-bottom: 0;
+  }
+}
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 767px) {
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+  /* A checkbox row is a whole-row tap target on a phone. */
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) {
+    min-height: 2.75rem;
+  }
+}
+/* Room for the dropdown arrow, whatever px-* a select carries (unlayered, so it wins over utilities). */
+select {
+  padding-right: 2rem;
+}

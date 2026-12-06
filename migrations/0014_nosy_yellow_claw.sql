@@ -1,0 +1,1 @@
+ALTER TABLE `leads` ADD `probed_at` integer;

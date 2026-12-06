@@ -1,0 +1,48 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "freesender",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": {
+    // Your app's public address, no trailing slash, e.g. https://freesender.yourname.workers.dev
+    // or your own domain. Sign-in only works from this address, and unsubscribe links use it.
+    "APP_URL": "http://localhost:8795"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "freesender",
+      // Filled in for you by the Deploy to Cloudflare button. Deploying by hand: run
+      // `pnpm exec wrangler d1 create freesender` and paste the id it prints here.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "RAW",
+      // Raw copies of incoming email and nightly backups.
+      // Deploying by hand: `pnpm exec wrangler r2 bucket create freesender-raw`
+      "bucket_name": "freesender-raw"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "MAILBOX", "class_name": "MailboxDO" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MailboxDO"] }],
+  "triggers": {
+    // Every minute: plan upcoming sends, wake inboxes, poll for replies, run safety checks.
+    "crons": ["* * * * *"]
+  },
+  "assets": {
+    "directory": "./dist/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/t/*"]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

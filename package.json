@@ -1,0 +1,87 @@
+{
+  "name": "freesender",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.18.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm build && wrangler dev --port 8795",
+    "dev:api": "wrangler dev --port 8795",
+    "dev:web": "vite --port 5195",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.12.0",
+    "@hono/zod-validator": "^0.9.0",
+    "@tanstack/react-query": "^5.101.4",
+    "@tanstack/react-router": "^1.170.23",
+    "better-auth": "^1.6.26",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.2",
+    "fflate": "^0.8.3",
+    "hono": "^4.13.1",
+    "imapflow": "^2.12.2",
+    "lucide-react": "^1.30.0",
+    "postal-mime": "^4.2.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.6.0",
+    "worker-mailer": "^1.3.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.20.3",
+    "@cloudflare/workers-types": "^5.20260808.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.2.0",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.0.5",
+    "drizzle-kit": "^0.31.10",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.1",
+    "vitest": "^4.1.10",
+    "wrangler": "4.120.0"
+  },
+  "description": "Free, self-hosted cold email sender on Cloudflare Workers: many inboxes, threaded follow-ups, approval before every wave, reply and bounce handling.",
+  "license": "MIT",
+  "homepage": "https://freesender.site",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rhfardin2/freesender.git"
+  },
+  "cloudflare": {
+    "bindings": {
+      "BETTER_AUTH_SECRET": {
+        "description": "Signs sessions and tracking links. Any long random value: make one with `openssl rand -base64 32` or the key maker on [freesender.site](https://freesender.site/#keys)."
+      },
+      "CREDENTIALS_KEY": {
+        "description": "Encrypts saved inbox logins. **Must be 32 random bytes, base64 encoded** (`openssl rand -base64 32`, or the key maker on [freesender.site](https://freesender.site/#keys)). Keep a copy."
+      },
+      "SETUP_CODE": {
+        "description": "A password-like code the first-run setup page asks for, so nobody else can claim your app. Any long random value."
+      },
+      "APP_URL": {
+        "description": "Your app's public address, e.g. `https://freesender.yourname.workers.dev`. Sign-in only works from this address."
+      },
+      "DB": {
+        "description": "The app's database (leads, campaigns, the message log)."
+      },
+      "RAW": {
+        "description": "Raw incoming email and nightly backups."
+      }
+    }
+  }
+}
