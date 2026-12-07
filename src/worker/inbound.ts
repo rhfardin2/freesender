@@ -1,5 +1,5 @@
 import { isEmailAddress, domainOf } from "../core/content/html";
-import { guessCategory, parseBounce, returnDate, stripQuoted } from "../core/inbound/classify";
+import { forwardToOwner, guessCategory, parseBounce, returnDate, stripQuoted } from "../core/inbound/classify";
 import { classifyInbound, parseInbound } from "../core/inbound/parse";
 import { newId } from "../core/ids";
 import { bounceMeansDomainGone, isWebmail } from "../core/leads/verify";
@@ -47,6 +47,11 @@ export type IngestResult = {
   stored: boolean;
   kind: string | null;
   matchedMessageId: string | null;
+  /**
+   * Whether a person wrote it, so a copy goes to the owner's own mailbox (`forwardToOwner`). False for
+   * auto-replies, bounce reports, delivery notices and hello mail. Unknown (undefined) when not stored.
+   */
+  forward?: boolean;
 };
 
 /** Hook for warm-up and placement-test emails (phase 8). Returns true when it consumed the email. */
@@ -200,7 +205,8 @@ export async function ingestInbound(env: Env, db: Database, input: IngestInput, 
     }
   }
 
-  return { forwardTo: helloReply ? null : forwardTo, stored: true, kind: finalKind, matchedMessageId: matched?.id ?? null };
+  const forward = !helloReply && forwardToOwner({ kind: finalKind, fromAddress, deliveryNotice: Boolean(bounce?.notice) });
+  return { forwardTo: forward ? forwardTo : null, stored: true, kind: finalKind, matchedMessageId: matched?.id ?? null, forward };
 }
 
 export const SOFT_BOUNCE_LIMIT = 3;

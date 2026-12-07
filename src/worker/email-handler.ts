@@ -27,8 +27,9 @@ export async function handleEmail(message: ForwardableEmailMessage, env: Env): P
       envelopeTo: message.to,
       envelopeFrom: message.from,
     });
-    // Warm-up and placement-test emails are the app's own traffic and are not forwarded.
-    forwardTo = result.kind === "internal" ? null : (result.forwardTo ?? forwardTo);
+    // Warm-up and placement-test emails are the app's own traffic and are not forwarded. Nor is anything a
+    // person did not write (auto-replies, bounce reports, delivery notices): it is kept in the app only.
+    forwardTo = result.kind === "internal" || (result.stored && result.forward === false) ? null : (result.forwardTo ?? forwardTo);
   } catch (err) {
     failure = err;
     console.error("inbound email could not be processed", err);

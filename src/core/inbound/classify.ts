@@ -132,3 +132,18 @@ export function guessCategory(replyText: string): ReplyCategory | null {
   for (const [category, pattern] of RULES) if (pattern.test(own)) return category;
   return null;
 }
+
+/** Senders that are machines whatever they say: delivery reports and "do not reply" robots. */
+const ROBOT_SENDER = /^(mailer-daemon|postmaster|no-?reply|do-?not-?reply|donotreply|bounces?|mail-?daemon)$/i;
+
+/**
+ * Whether an inbound email goes on to the owner's own mailbox (2026-12-07; owner: "I should only get the
+ * replies that are positive or negative or just any kind of replies"). Only what a person wrote: a reply of
+ * any mood, or other mail a person sent to the inbox. Out-of-office notes and "thanks for reaching out"
+ * auto-acknowledgements, bounce reports and "delivery delayed" notices stay in the app and are not sent on.
+ */
+export function forwardToOwner(input: { kind: string; fromAddress: string; deliveryNotice?: boolean }): boolean {
+  if (input.kind === "reply") return true;
+  if (input.kind !== "other" || input.deliveryNotice) return false;
+  return !ROBOT_SENDER.test(input.fromAddress.split("@")[0] ?? "");
+}

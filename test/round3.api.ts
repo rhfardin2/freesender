@@ -336,5 +336,28 @@ export function registerRound3(getCookie: () => string) {
       expect(row!.last_error).toContain('Could not forward "Re: Pricing" to owner-fwd@example.test: 550 not allowed');
       expect((await sql("SELECT id FROM messages WHERE direction = 'in' AND subject = 'Re: Pricing'")).length).toBe(1);
     });
+
+    // 2026-12-07, owner: out-of-office notes and "delivery delayed" notices reached their Gmail. "I should only
+    // get the replies that are positive or negative or just any kind of replies."
+    it("forwards only what a person wrote, never auto-replies or delivery notices", async () => {
+      const from = (who: string, id: string, subject: string, headers: string[], body: string[]) =>
+        email(id, [`From: ${who}`, `To: ${address}`, `Subject: ${subject}`, `Message-ID: <${id}@buyer-fwd.test>`, "Date: Sun, 6 Dec 2026 20:40:00 +0000", ...headers, "", ...body]);
+      const batch = fakeInbox([
+        from("Kim Lane <info@redbarn-fwd.test>", "a1", "Out of Office Re: here it is the red barn", ["Auto-Submitted: auto-replied"], ["I am away until Monday."]),
+        from("Events <events@gardens-fwd.test>", "a2", "Thanks for reaching out to The Garden Hall! Re: new site is up", ["X-Autoreply: yes"], ["We will get back to you within 48 hours."]),
+        from("Pine Acres <events@pine-fwd.test>", "a3", "We will be in touch shortly! Re: can i send u the new site?", ["Precedence: auto_reply"], ["Thanks for your message!"]),
+        from("Mail Delivery Subsystem <mailer-daemon@googlemail.com>", "a4", "Delivery Status Notification (Delay)", ["Content-Type: multipart/report; report-type=delivery-status; boundary=y"], [
+          "--y", "Content-Type: text/plain", "", "Delivery incomplete. Gmail will retry for 46 more hours.", "--y", "Content-Type: message/delivery-status", "",
+          "Final-Recipient: rfc822; slow@buyer-fwd.test", "Action: delayed", "Status: 4.4.7", "--y--",
+        ]),
+        from("Robot <no-reply@tool-fwd.test>", "a5", "Your weekly summary", [], ["Here is your summary."]),
+        from("Tess Green <tess@buyer-fwd.test>", "a6", "Re: here it is", [], ["Not interested, thanks."]),
+      ]);
+      expect((await pollInbound(env, db(), Date.now() + 15 * 60_000, { connectorFor: batch.connectorFor })).messages).toBe(6);
+      expect(batch.sent.map((m) => m.subject)).toEqual(["Fwd: Re: here it is"]);
+      // Everything is still kept in the app.
+      const kept = await sql<{ kind: string }>("SELECT kind FROM messages WHERE direction = 'in' AND message_id IN ('<a1@buyer-fwd.test>','<a2@buyer-fwd.test>','<a3@buyer-fwd.test>','<a4@buyer-fwd.test>','<a5@buyer-fwd.test>','<a6@buyer-fwd.test>') ORDER BY message_id");
+      expect(kept.map((r) => r.kind)).toEqual(["auto_reply", "auto_reply", "auto_reply", "other", "other", "other"]);
+    });
   });
 }

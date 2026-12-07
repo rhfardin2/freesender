@@ -105,3 +105,18 @@ describe("reading a reply", () => {
     expect(returnDate("Away until March 2030", now)).toBeNull();
   });
 });
+
+describe("what goes on to the owner's mailbox (2026-12-07)", () => {
+  it("is only mail a person wrote", async () => {
+    const { forwardToOwner } = await import("../src/core/inbound/classify");
+    expect(forwardToOwner({ kind: "reply", fromAddress: "tess@farm.test" })).toBe(true);
+    expect(forwardToOwner({ kind: "reply", fromAddress: "postmaster@smallco.test" })).toBe(true);
+    expect(forwardToOwner({ kind: "other", fromAddress: "owner@newlead.test" })).toBe(true);
+    expect(forwardToOwner({ kind: "auto_reply", fromAddress: "info@venue.test" })).toBe(false);
+    expect(forwardToOwner({ kind: "bounce", fromAddress: "mailer-daemon@googlemail.com" })).toBe(false);
+    expect(forwardToOwner({ kind: "other", fromAddress: "mailer-daemon@googlemail.com", deliveryNotice: true })).toBe(false);
+    expect(forwardToOwner({ kind: "other", fromAddress: "no-reply@tool.test" })).toBe(false);
+    expect(forwardToOwner({ kind: "other", fromAddress: "MAILER-DAEMON@mx.test" })).toBe(false);
+    expect(forwardToOwner({ kind: "probe_reply", fromAddress: "a@b.test" })).toBe(false);
+  });
+});

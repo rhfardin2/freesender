@@ -413,7 +413,8 @@ export async function pollInbound(env: Env, db: Database, now: number, deps: { c
           });
           messages += 1;
           // Polled inboxes have no Email Routing to forward for them: send the owner a copy from the inbox itself.
-          if (ingested.stored && ingested.forwardTo && ingested.kind !== "bounce") {
+          // Only what a person wrote: no auto-replies, bounce reports or delivery notices (`forwardToOwner`).
+          if (ingested.stored && ingested.forwardTo && ingested.forward) {
             await forwardCopy(env, db, connector, mailbox, message.raw, ingested.forwardTo, message.receivedAt ?? Date.now());
           }
         } catch (err) {
