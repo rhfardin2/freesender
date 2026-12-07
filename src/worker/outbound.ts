@@ -8,7 +8,7 @@ import { cleanDisplayName } from "../core/content/html";
 import { buildBodies, unsubscribeHeaders } from "../core/tracking/links";
 import { signToken } from "../core/tracking/tokens";
 import type { Env } from "./env";
-import { getDomain, getSettings, type CampaignLeadRow, type CampaignRow, type Database, type LeadRow, type MailboxRow, type SendJobRow } from "./store";
+import { getAppOrigin, getDomain, getSettings, type CampaignLeadRow, type CampaignRow, type Database, type LeadRow, type MailboxRow, type SendJobRow } from "./store";
 
 export type OutboundContext = {
   job: SendJobRow;
@@ -23,16 +23,18 @@ export function trackingSecret(env: Env): string {
 }
 
 /** A public https address the recipient can reach: the sender domain's tracking host, else the app itself. */
-function publicBase(env: Env, trackingHost: string | null): { tracking: string | null; unsubscribe: string | null } {
+export function publicBase(env: Env, trackingHost: string | null, rememberedOrigin: string | null = null): { tracking: string | null; unsubscribe: string | null } {
   const tracking = trackingHost ? `https://${trackingHost}` : null;
-  const app = env.APP_URL && /^https:\/\//.test(env.APP_URL) && !/localhost|127\.0\.0\.1/.test(env.APP_URL) ? env.APP_URL.replace(/\/$/, "") : null;
+  const configured = env.APP_URL?.trim() || null;
+  const candidate = configured ?? rememberedOrigin;
+  const app = candidate && /^https:\/\//.test(candidate) && !/localhost|127\.0\.0\.1/.test(candidate) ? candidate.replace(/\/+$/, "") : null;
   return { tracking, unsubscribe: tracking ?? app };
 }
 
 export async function decorateOutbound(env: Env, db: Database, ctx: OutboundContext): Promise<OutboundMessage> {
   const { job, mailbox, campaign, lead, campaignLead } = ctx;
-  const [settings, domain] = await Promise.all([getSettings(db), getDomain(db, mailbox.domainId)]);
-  const base = publicBase(env, domain?.trackingHost ?? null);
+  const [settings, domain, remembered] = await Promise.all([getSettings(db), getDomain(db, mailbox.domainId), env.APP_URL?.trim() ? null : getAppOrigin(db)]);
+  const base = publicBase(env, domain?.trackingHost ?? null, remembered);
   const secret = trackingSecret(env);
 
   const ownDomains = settings.ownSiteDomains.split("\n").map((d) => d.trim()).filter(Boolean);

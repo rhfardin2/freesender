@@ -10,24 +10,37 @@ export const SETUP_CODE_HEADER = "x-setup-code";
 
 export const DEV_ORIGINS = ["http://localhost:8795", "http://localhost:5195"];
 
-export function trustedOrigins(env: Env): string[] {
+/** APP_URL without a trailing slash, or null when it is not set. */
+export function appUrl(env: Env): string | null {
+  const url = env.APP_URL?.trim().replace(/\/+$/, "");
+  return url ? url : null;
+}
+
+/**
+ * Origins allowed to sign in and to make cookie-authenticated writes. Without APP_URL (a fresh
+ * install from the Deploy button, which cannot know its own address in advance) the app trusts the
+ * address it is being reached at: that is a same-origin request, so cross-site posts are still refused.
+ */
+export function trustedOrigins(env: Env, requestUrl?: string): string[] {
   const also = (env.ALSO_ORIGINS ?? "")
     .split(",")
     .map((o) => o.trim().replace(/\/+$/, ""))
     .filter(Boolean);
-  return [...new Set([...(env.APP_URL ? [env.APP_URL] : []), ...also, ...DEV_ORIGINS])];
+  const app = appUrl(env);
+  const own = !app && requestUrl ? [new URL(requestUrl).origin] : [];
+  return [...new Set([...(app ? [app] : []), ...own, ...also, ...DEV_ORIGINS])];
 }
 
 /**
  * Single-owner login. Sign-up works exactly once, while there are no users
  * (first-run setup). After that it is closed for good.
  */
-export function createAuth(env: Env, db: Database) {
+export function createAuth(env: Env, db: Database, requestUrl?: string) {
   return betterAuth({
     secret: env.BETTER_AUTH_SECRET,
-    baseURL: env.APP_URL ?? "http://localhost:8795",
+    baseURL: appUrl(env) ?? (requestUrl ? new URL(requestUrl).origin : "http://localhost:8795"),
     basePath: "/api/auth",
-    trustedOrigins: trustedOrigins(env),
+    trustedOrigins: trustedOrigins(env, requestUrl),
     database: drizzleAdapter(db, {
       provider: "sqlite",
       schema: {

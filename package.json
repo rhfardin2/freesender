@@ -16,7 +16,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply DB --local",
-    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
   },
   "dependencies": {
@@ -72,9 +72,6 @@
       },
       "SETUP_CODE": {
         "description": "A password-like code the first-run setup page asks for, so nobody else can claim your app. Any long random value."
-      },
-      "APP_URL": {
-        "description": "Your app's public address, e.g. `https://freesender.yourname.workers.dev`. Sign-in only works from this address."
       },
       "DB": {
         "description": "The app's database (leads, campaigns, the message log)."

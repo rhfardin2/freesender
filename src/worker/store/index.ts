@@ -49,6 +49,27 @@ export async function saveSettings(db: Database, next: Settings): Promise<Settin
   return next;
 }
 
+// The app's own public address, for installs without APP_URL. Its own row, so saving the settings
+// form can never overwrite it. Written at most once per Worker instance unless the address changes.
+const APP_ORIGIN_KEY = "app_origin";
+let knownAppOrigin: string | null = null;
+
+export async function getAppOrigin(db: Database): Promise<string | null> {
+  const [row] = await db.select().from(schema.settings).where(eq(schema.settings.key, APP_ORIGIN_KEY));
+  const origin = (row?.value as { origin?: unknown } | undefined)?.origin;
+  return typeof origin === "string" ? origin : null;
+}
+
+export async function rememberAppOrigin(db: Database, origin: string): Promise<void> {
+  if (!/^https:\/\//.test(origin) || /localhost|127\.0\.0\.1/.test(origin) || origin === knownAppOrigin) return;
+  const now = new Date();
+  await db
+    .insert(schema.settings)
+    .values({ key: APP_ORIGIN_KEY, value: { origin }, updatedAt: now })
+    .onConflictDoUpdate({ target: schema.settings.key, set: { value: { origin }, updatedAt: now } });
+  knownAppOrigin = origin;
+}
+
 // --- audit log -------------------------------------------------------------
 
 export type AuditEntry = {

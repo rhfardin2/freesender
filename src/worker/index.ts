@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { isDatabaseLimit } from "./db-limit";
-import { createAuth, trustedOrigins } from "./auth";
+import { appUrl, createAuth, trustedOrigins } from "./auth";
 import { runCron } from "./cron";
 import { handleEmail } from "./email-handler";
 import type { AppContext } from "./env";
@@ -16,7 +16,7 @@ import { aiRoute, backupRoute, keysRoute, webhooksRoute } from "./routes/platfor
 import { reportsRoute } from "./routes/reports";
 import { auditRoute, settingsRoute } from "./routes/settings";
 import { trackingRoute } from "./routes/tracking";
-import { countUsers, createDb, findApiKey } from "./store";
+import { countUsers, createDb, findApiKey, rememberAppOrigin } from "./store";
 
 const app = new Hono<AppContext>();
 
@@ -41,12 +41,14 @@ app.use("/api/*", async (c, next) => {
     );
   }
   const db = createDb(c.env.DB);
-  const auth = createAuth(c.env, db);
+  const auth = createAuth(c.env, db, c.req.url);
   c.set("db", db);
   c.set("auth", auth);
   const result = await auth.api.getSession({ headers: c.req.raw.headers });
   c.set("user", result?.user ?? null);
   c.set("session", result?.session ?? null);
+  // Without APP_URL, remember the address the owner uses, for unsubscribe links in emails sent by the cron.
+  if (result?.user && !appUrl(c.env)) await rememberAppOrigin(db, new URL(c.req.url).origin);
 
   // An API key (for scripts and agents) signs in as a limited stand-in for the owner.
   if (!result?.user) {
@@ -92,7 +94,7 @@ app.use("/api/*", async (c, next) => {
   if (method === "GET" || method === "HEAD" || method === "OPTIONS") return next();
   if (c.req.path.startsWith("/api/auth/")) return next(); // better-auth checks its own origins
   const origin = c.req.header("origin");
-  if (origin && !trustedOrigins(c.env).includes(origin)) {
+  if (origin && !trustedOrigins(c.env, c.req.url).includes(origin)) {
     return c.json({ error: "Request came from an origin this app does not trust." }, 403);
   }
   await next();

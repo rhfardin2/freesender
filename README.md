@@ -36,10 +36,9 @@ A free cold email sender you host yourself on Cloudflare. It works like Smartlea
 
 ## Install: the easy way (no terminal)
 
-1. **Make three secret values.** Open [freesender.site/#keys](https://freesender.site/#keys) and press "Make keys". The keys are made in your browser and sent nowhere. Save them somewhere safe.
+1. **Make three secret values.** Open [freesender.site/#keys](https://freesender.site/#keys) and press "Make keys". The keys are made in your browser and sent nowhere. Save them somewhere safe; you need `CREDENTIALS_KEY` again only if you ever move the app.
 2. **Press the button** at the top of this page. Cloudflare copies this project into your GitHub account, creates the database, storage and inbox timers, and asks for the three values from step 1.
-3. **Set your app's address.** When the deploy finishes, copy your Worker's address (it looks like `https://freesender.yourname.workers.dev`). In your new GitHub copy, open `wrangler.jsonc`, change `APP_URL` to that address and commit. Cloudflare redeploys by itself in about a minute. Sign-in only works from the address in `APP_URL`.
-4. **Create your account.** Open your app's address, enter the `SETUP_CODE` and pick your email and password. This works once; after that, sign-up is closed for good.
+3. **Create your account.** Open the address Cloudflare gives you (it looks like `https://freesender.yourname.workers.dev`), enter the `SETUP_CODE` and pick your email and password. This works once; after that, sign-up is closed for good.
 
 ## Install: with a terminal
 
@@ -50,11 +49,15 @@ git clone https://github.com/rhfardin2/freesender.git
 cd freesender
 pnpm install
 pnpm exec wrangler login
-pnpm exec wrangler d1 create freesender          # paste the database_id it prints into wrangler.jsonc
-pnpm exec wrangler r2 bucket create freesender-raw
 ```
 
-Set `APP_URL` in `wrangler.jsonc` to the address the app will live at, then set the three secrets (each command asks for the value):
+Build and deploy. The first deploy creates the database and storage, then fills in the database tables:
+
+```bash
+pnpm build && pnpm run deploy
+```
+
+Set the three secrets (each command asks for the value; each one takes effect at once):
 
 ```bash
 pnpm exec wrangler secret put BETTER_AUTH_SECRET
@@ -62,15 +65,9 @@ pnpm exec wrangler secret put CREDENTIALS_KEY
 pnpm exec wrangler secret put SETUP_CODE
 ```
 
-Build and deploy (this also creates the database tables):
+Then open the address the deploy printed and create your account with the setup code.
 
-```bash
-pnpm build && pnpm run deploy
-```
-
-Then open the address and create your account with the setup code.
-
-**Your own domain:** add `"routes": [{ "pattern": "app.yourdomain.com", "custom_domain": true }]` to `wrangler.jsonc` (the domain must be on Cloudflare), set `APP_URL` to `https://app.yourdomain.com` and deploy again.
+**Your own domain:** add `"routes": [{ "pattern": "app.yourdomain.com", "custom_domain": true }]` to `wrangler.jsonc` (the domain must be on Cloudflare) and deploy again. If the app keeps its workers.dev address too, also set `"vars": { "APP_URL": "https://app.yourdomain.com" }`, so sign-in is accepted only on your own domain.
 
 ## First campaign
 

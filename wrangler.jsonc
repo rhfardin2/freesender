@@ -5,26 +5,22 @@
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "vars": {
-    // Your app's public address, no trailing slash, e.g. https://freesender.yourname.workers.dev
-    // or your own domain. Sign-in only works from this address, and unsubscribe links use it.
-    "APP_URL": "http://localhost:8795"
-  },
+  // Optional: your app's public address, e.g. "https://app.yourdomain.com". Without it the app uses
+  // the address it is opened at. Set it when the app has more than one address, so sign-in is
+  // only accepted from the one you choose.
+  // "vars": { "APP_URL": "https://app.yourdomain.com" },
   "d1_databases": [
     {
       "binding": "DB",
+      // Created for you on the first deploy (no database_id needed).
       "database_name": "freesender",
-      // Filled in for you by the Deploy to Cloudflare button. Deploying by hand: run
-      // `pnpm exec wrangler d1 create freesender` and paste the id it prints here.
-      "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ],
   "r2_buckets": [
     {
       "binding": "RAW",
-      // Raw copies of incoming email and nightly backups.
-      // Deploying by hand: `pnpm exec wrangler r2 bucket create freesender-raw`
+      // Raw copies of incoming email and nightly backups. Created for you on the first deploy.
       "bucket_name": "freesender-raw"
     }
   ],

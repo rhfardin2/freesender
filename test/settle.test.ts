@@ -48,3 +48,37 @@ describe("address check needs bounce reports (2026-12-02)", () => {
     expect(bounceReportsReady({ SMTP2GO_WEBHOOK_SECRET: undefined }, "smtp_imap")).toBe(true);
   });
 });
+
+describe("a fresh install without APP_URL (2026-12-07)", () => {
+  it("trusts the address it is reached at only when APP_URL is not set", async () => {
+    const { trustedOrigins } = await import("../src/worker/auth");
+    const fresh = trustedOrigins({} as never, "https://freesender.someone.workers.dev/api/auth/sign-in/email");
+    expect(fresh).toContain("https://freesender.someone.workers.dev");
+    expect(fresh).not.toContain("https://evil.example");
+    const configured = trustedOrigins({ APP_URL: "https://app.example.com" } as never, "https://other.workers.dev/api/x");
+    expect(configured).toContain("https://app.example.com");
+    expect(configured).not.toContain("https://other.workers.dev");
+    expect(trustedOrigins({ APP_URL: "  " } as never, "https://blank.workers.dev/")).toContain("https://blank.workers.dev");
+  });
+
+  it("uses the remembered address for unsubscribe links, never a local one", async () => {
+    const { publicBase } = await import("../src/worker/outbound");
+    expect(publicBase({ APP_URL: "https://app.example.com/" } as never, null, "https://ignored.workers.dev").unsubscribe).toBe("https://app.example.com");
+    expect(publicBase({} as never, null, "https://mine.workers.dev").unsubscribe).toBe("https://mine.workers.dev");
+    expect(publicBase({} as never, "go.example.com", "https://mine.workers.dev").unsubscribe).toBe("https://go.example.com");
+    expect(publicBase({} as never, null, null).unsubscribe).toBeNull();
+    expect(publicBase({ APP_URL: "http://localhost:8795" } as never, null, null).unsubscribe).toBeNull();
+  });
+
+  it("remembers the owner's address in its own settings row", async () => {
+    const { env } = await import("cloudflare:test");
+    const { createDb, getAppOrigin, rememberAppOrigin, getSettings } = await import("../src/worker/store");
+    const db = createDb(env.DB);
+    const before = await getSettings(db);
+    await rememberAppOrigin(db, "http://localhost:8795");
+    expect(await getAppOrigin(db)).toBeNull();
+    await rememberAppOrigin(db, "https://freesender.someone.workers.dev");
+    expect(await getAppOrigin(db)).toBe("https://freesender.someone.workers.dev");
+    expect(await getSettings(db)).toEqual(before);
+  });
+});
